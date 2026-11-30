@@ -3,8 +3,8 @@ name: ci
 # The checks a pull request must pass before it merges: the type check and the
 # test suite. Merges go through gh-merge-guarded, which refuses a PR with zero
 # checks, so this workflow is what makes a PR mergeable at all. The release
-# image build is build.yml. The only prek hook here (beads-export) needs bd and
-# the beads server, so CI does not run prek.
+# image build is build.yml. CI does not run prek: its hooks
+# are local hygiene checks.
 
 on:
   pull_request:

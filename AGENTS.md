@@ -36,7 +36,7 @@ In-memory TTL cache (1 hour). Errors are not cached. The server functions withou
 
 ## Issue tracking
 
-The backlog is beads in this repository: `.beads/`, id prefix `lst`, synced with GitHub issues in `rdeknijf/lateststable`. The tracked `.beads/issues.jsonl` is the backup, and a pre-commit hook (`scripts/bd-export-hook.sh`) keeps it current on every commit. The working data lives on the erebor Dolt server (`.beads/metadata.json`), so `bd` works on a fresh clone without a restore step.
+The backlog is beads in this repository: `.beads/`, id prefix `lst`, synced with GitHub issues in `rdeknijf/lateststable`. The working data lives on the erebor Dolt server (`.beads/metadata.json`), so `bd` works on a fresh clone without a restore step. Commits from 2026-11-30 on carry no copy of the issues (`.beads/issues.jsonl` is ignored): the server's nightly Dolt backup to Google Cloud Storage is the backup, and its setup and restore are in rdeknijf/square `clusters/erebor/README.md`, section "Beads Dolt server".
 
 Pull at the start of a session:
 
@@ -66,4 +66,4 @@ Status vocabulary:
 
 Effort is a label: `effort:XS`, `effort:S`, `effort:M`, `effort:L`, `effort:XL`.
 
-bd's own git hooks are not installed here (`bd init --skip-hooks`), so pre-commit keeps its hooks. `bd remember` is not used.
+bd's own git hooks are not installed here (`bd init --skip-hooks`). `bd remember` is not used.
