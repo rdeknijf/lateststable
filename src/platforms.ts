@@ -113,6 +113,13 @@ export async function jetbrains(product: string): Promise<VersionResult> {
   return result(product, releases[0].version, "jetbrains", releases[0].date);
 }
 
+// Artifact Hub leaves created_at null on a package; ts carries the release
+// time of the returned version, in epoch seconds.
+function artifactHubDate(data: any): string | undefined {
+  const date = typeof data.ts === "number" ? new Date(data.ts * 1000) : undefined;
+  return date && Number.isFinite(date.getTime()) ? date.toISOString().split("T")[0] : undefined;
+}
+
 // Helm (Artifact Hub)
 export async function helm(repo: string, chart: string): Promise<VersionResult> {
   const res = await upstream(
@@ -120,7 +127,7 @@ export async function helm(repo: string, chart: string): Promise<VersionResult> 
   );
   ensureOk(res, `Chart '${repo}/${chart}' not found`);
   const data: any = await res.json();
-  return result(`${repo}/${chart}`, data.version, "helm", data.created_at?.split("T")[0]);
+  return result(`${repo}/${chart}`, data.version, "helm", artifactHubDate(data));
 }
 
 // Crates.io (Rust)
@@ -204,7 +211,7 @@ export async function artifacthub(kind: string, repo: string, pkg: string): Prom
   );
   ensureOk(res, `Package '${repo}/${pkg}' (${kind}) not found on Artifact Hub`);
   const data: any = await res.json();
-  return result(`${repo}/${pkg}`, data.version, "artifacthub", data.created_at?.split("T")[0]);
+  return result(`${repo}/${pkg}`, data.version, "artifacthub", artifactHubDate(data));
 }
 
 // Maven Central

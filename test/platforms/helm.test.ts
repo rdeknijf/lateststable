@@ -12,7 +12,7 @@ function jsonResponse(body: unknown, status = 200) {
 describe("helm", () => {
   it("returns chart version with date", async () => {
     mockFetch.mockResolvedValueOnce(
-      jsonResponse({ version: "15.5.0", created_at: "2024-06-01T12:00:00Z" }),
+      jsonResponse({ version: "15.5.0", created_at: null, ts: 1717243200 }),
     );
 
     const res = await helm("bitnami", "postgresql");
@@ -27,8 +27,15 @@ describe("helm", () => {
     });
   });
 
-  it("returns null date when created_at is missing", async () => {
+  it("returns null date when ts is missing", async () => {
     mockFetch.mockResolvedValueOnce(jsonResponse({ version: "1.0.0" }));
+
+    const res = await helm("repo", "chart");
+    expect(res.date).toBeNull();
+  });
+
+  it("returns null date when ts is out of the Date range", async () => {
+    mockFetch.mockResolvedValueOnce(jsonResponse({ version: "1.0.0", ts: 1e15 }));
 
     const res = await helm("repo", "chart");
     expect(res.date).toBeNull();

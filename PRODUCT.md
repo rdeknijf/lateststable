@@ -27,7 +27,7 @@ Callers are curl, CI pipelines, scripts, and frontends (CORS is open). Readers o
 ## Capabilities and Constraints
 
 - 15 platforms, listed live at `GET /v1`: pypi, npm, github, docker, jetbrains, helm, crates, go, homebrew, rubygems, nuget, packagist, aur, maven, artifacthub.
-- Response fields: `name`, `version`, `major`, `minor`, `patch`, `date`, `platform`. `date` is set for github, jetbrains, crates, and go, and null for every other registry.
+- Response fields: `name`, `version`, `major`, `minor`, `patch`, `date`, `platform`. `date` is set for github, jetbrains, crates, go, helm, and artifacthub, and null for every other registry.
 - Errors: 404 with `{"error": ...}` when the thing does not exist, 400 for an invalid parameter, 502 when the upstream fails.
 - No key, no account. CORS `*`, methods GET and OPTIONS.
 - Successful lookups are cached in memory for 1 hour, and errors are not cached. Successful responses carry `Cache-Control: public, s-maxage=3600, max-age=300`.

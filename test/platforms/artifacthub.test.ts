@@ -12,7 +12,7 @@ function jsonResponse(body: unknown, status = 200) {
 describe("artifacthub", () => {
   it("returns package version with date", async () => {
     mockFetch.mockResolvedValueOnce(
-      jsonResponse({ version: "15.5.0", created_at: "2024-06-01T12:00:00Z" }),
+      jsonResponse({ version: "15.5.0", created_at: null, ts: 1717243200 }),
     );
 
     const res = await artifacthub("helm", "bitnami", "postgresql");
@@ -29,7 +29,7 @@ describe("artifacthub", () => {
 
   it("works with non-helm package types", async () => {
     mockFetch.mockResolvedValueOnce(
-      jsonResponse({ version: "2.1.0", created_at: "2024-03-15T10:00:00Z" }),
+      jsonResponse({ version: "2.1.0", created_at: null, ts: 1710496800 }),
     );
 
     const res = await artifacthub("falco", "security-hub", "falco-rules");
@@ -48,7 +48,7 @@ describe("artifacthub", () => {
     );
   });
 
-  it("returns null date when created_at is missing", async () => {
+  it("returns null date when ts is missing", async () => {
     mockFetch.mockResolvedValueOnce(jsonResponse({ version: "1.0.0" }));
 
     const res = await artifacthub("helm", "repo", "chart");
