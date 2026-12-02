@@ -44,9 +44,9 @@ export const COPY = {
       "nuget": "Last listed version without a prerelease suffix; if all have one, the last listed.",
       "packagist": "First version in the p2 metadata that is not dev, alpha, beta or RC.",
       "maven": "Highest numeric version in maven-metadata.xml, skipping any with a prerelease qualifier such as RC.",
-      "helm": "The chart version Artifact Hub reports.",
+      "helm": "The chart version Artifact Hub reports, with its publish date.",
       "jetbrains": "The first result from the JetBrains releases API, queried with type=release.",
-      "artifacthub": "The package version Artifact Hub reports for kind/repo/package.",
+      "artifacthub": "The package version Artifact Hub reports for kind/repo/package, with its publish date.",
       "aur": "AUR's Version field with the package release suffix removed."
     }
   },
@@ -59,7 +59,7 @@ export const COPY = {
       "major": "First dot-separated segment after any leading v, as a string",
       "minor": "Second dot-separated segment, null when the version has none",
       "patch": "Third dot-separated segment, null when the version has none",
-      "date": "Release date as YYYY-MM-DD at github, jetbrains, crates and go; null elsewhere",
+      "date": "Release date as YYYY-MM-DD at github, jetbrains, crates, go, helm and artifacthub; null elsewhere",
       "platform": "The registry key, as listed at /v1"
     },
     "status_heading": "Status codes",
