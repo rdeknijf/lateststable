@@ -74,14 +74,37 @@ function githubAuth(): Record<string, string> {
 }
 
 export async function github(user: string, repo: string): Promise<VersionResult> {
-  const res = await upstream(
-    `https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}/releases/latest`,
-    githubAuth(),
-  );
-  ensureOk(res, `No releases found for '${user}/${repo}'`);
+  const base = `https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}`;
+  const name = `${user}/${repo}`;
+  const res = await upstream(`${base}/releases/latest`, githubAuth());
+  if (res.status === 404) return githubTags(base, name);
+  ensureOk(res, `No releases found for '${name}'`);
   const data: any = await res.json();
   const version = data.tag_name.replace(/^v/, "");
-  return result(`${user}/${repo}`, version, "github", data.published_at?.split("T")[0]);
+  return result(name, version, "github", data.published_at?.split("T")[0]);
+}
+
+// A repository without GitHub Releases (python/cpython) still tags its
+// versions. Take the highest numeric tag on the first page of 100; GitHub
+// lists tags newest version first. A tag carries no publish date.
+// releases/latest also answers 404 when every release is a prerelease or a
+// draft; such a repository gets no tag fallback, because its maintainer
+// marked those versions as not stable.
+async function githubTags(base: string, name: string): Promise<VersionResult> {
+  const notFound = `No releases or numeric tags found for '${name}'`;
+  const releases = await upstream(`${base}/releases?per_page=1`, githubAuth());
+  ensureOk(releases, notFound);
+  const anyRelease: any = await releases.json();
+  if (anyRelease.length) throw new NotFoundError(`No stable release found for '${name}'`);
+  const res = await upstream(`${base}/tags?per_page=100`, githubAuth());
+  ensureOk(res, notFound);
+  const data: any = await res.json();
+  const tags = data
+    .map((t: any) => t.name)
+    .filter((t: string) => isSemver(t))
+    .sort((a: string, b: string) => compareSemver(b, a) || b.split(".").length - a.split(".").length);
+  if (!tags.length) throw new NotFoundError(notFound);
+  return result(name, tags[0].replace(/^v/, ""), "github");
 }
 
 // Docker Hub

@@ -35,7 +35,7 @@ export const COPY = {
     "items": {
       "pypi": "info.version from the PyPI JSON API.",
       "npm": "dist-tags.latest from the npm registry.",
-      "github": "The tag of GitHub's latest release, minus a leading v, with its publish date.",
+      "github": "The tag of GitHub's latest release, minus a leading v, with its publish date. A repository without releases gets its highest numeric tag, with no date.",
       "docker": "Highest numeric tag among the 100 most recently updated; 26.13.0 ranks above 26.13.",
       "crates": "max_stable_version, highest stable by number, so wasmtime 50.0.1 beats a later-published 48.0.8 backport; if absent, first listed non-yanked version, else newest_version; neither filters prereleases.",
       "go": "The version proxy.golang.org reports at @latest, minus the leading v.",
