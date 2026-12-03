@@ -49,7 +49,7 @@ Per-registry "stable" rules, all in `src/platforms.ts`:
 - Docker Hub: keeps semver tags only, and prefers the most specific tag (`26.13.0` over `26.13`).
 - NuGet: removes versions with a prerelease suffix, and returns the last prerelease when nothing else exists.
 - Packagist: removes dev, alpha, beta, and RC versions.
-- GitHub: uses the repository's latest release.
+- GitHub: uses the repository's latest release. A repository without releases (python/cpython) falls back to its highest numeric tag, with a null date.
 - JetBrains: asks for `type=release`.
 - Homebrew: reads `versions.stable`.
 - npm: reads `dist-tags.latest`.
