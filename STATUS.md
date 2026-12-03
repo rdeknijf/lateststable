@@ -8,7 +8,7 @@ Free public JSON API at lateststable.org that returns the latest stable version 
 
 ## Last Run
 
-2026-12-02: Helm and Artifact Hub lookups read the release date from Artifact Hub's `ts` field, so `date` is no longer null for those two sources (PR #16, merged as `d181db8` by the nightly improver, deployed through square PR #1115 after Rutger approved it). The homepage copy and `PRODUCT.md` now list helm and artifacthub among the sources that return a date.
+2026-12-03: GitHub lookups for repos without Releases fall back to the highest numeric tag among the first 100 tags, with `date: null` (PR #18, merged as `ae38752` by the nightly improver, deployed through square PR #1116 after Rutger approved it). `python/cpython` now returns 3.15.2 instead of 404; golang/go and postgres still 404 because their tags are not numeric.
 
 ## Current State
 
@@ -16,10 +16,10 @@ Free public JSON API at lateststable.org that returns the latest stable version 
 - Container listens on `$PORT` (default 3000) and exposes `/health`. `Dockerfile` builds on `oven/bun:1-alpine` (resolved to Bun 1.4.4 on 2026-11-01), non-root.
 - CI: `.github/workflows/ci.yml` runs the type check and tests on every pull request and on `main`. `.github/workflows/build.yml` builds and pushes `ghcr.io/rdeknijf/lateststable:<full commit SHA>` on every push to `main`. No `:latest` tag.
 - Deploy: Flux Kustomization `lateststable` on erebor applies `clusters/erebor/lateststable/` in square, which reuses the Namespace, Deployment and Service from `context/lateststable/infra/`. A merge here does not deploy: the Deployment pins the image SHA in square.
-- Live (checked 2026-12-02): Deployment `lateststable` in namespace `lateststable` on erebor runs `ghcr.io/rdeknijf/lateststable:d181db8c79a37ec77133301e04fa1f5c39e4e47e`. `/health` answers ok; `/v1/helm/argo/argo-cd` and `/v1/artifacthub/helm/bitnami/postgresql` return a date.
+- Live (checked 2026-12-03): Deployment `lateststable` in namespace `lateststable` on erebor runs `ghcr.io/rdeknijf/lateststable:ae38752d99626f80f1441140c26584154177be5b`. `/health` answers ok; `/v1/github/python/cpython` returns 3.15.2 (tags fallback) and `/v1/github/denoland/deno` returns 2.9.8 with a date (release path).
 - GitHub token (2026-11-02): GitHub lookups send `GITHUB_TOKEN` as a bearer token (PR #10, `527a63d`), deployed through square PR #1033. The token is a fine-grained PAT (public repositories read-only, no permissions, no expiry), sealed as SealedSecret `lateststable-github`. Checked from the pod: GitHub `rate_limit` core limit 5000 (was 60).
 - Upstream check (2026-11-01): pypi, npm, github, docker, crates, go, homebrew, rubygems, nuget, packagist, helm, artifacthub, jetbrains, and aur matched upstream. Wrong before this refresh: maven (stale search index, milestones and RCs returned), crates (a backport published after a newer major won), docker (`26.13` instead of `26.13.0`), and every source reported an upstream 403/429/5xx as 404.
-- Backlog: beads `lst` on the erebor Dolt server. Open: `lst-5xj` (tags fallback for repos without GitHub Releases).
+- Backlog: beads `lst` on the erebor Dolt server. No open beads (checked 2026-12-03).
 
 ## Decisions
 
